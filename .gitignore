@@ -1,0 +1,10 @@
+# Docker volumes
+db_data/
+mysql_socket/
+
+# Docker artifacts
+*.log
+
+# OS / editor
+.DS_Store
+.vscode/

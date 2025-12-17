@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  web:
+    image: php:7.0-apache
+    container_name: onlinecourse_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./onlinecourse:/var/www/html
+      - mysql_socket:/var/run/mysqld
+    depends_on:
+      - db
+    command: >
+      bash -c "
+      docker-php-ext-install mysqli &&
+      echo 'mysqli.default_socket=/var/run/mysqld/mysqld.sock' > /usr/local/etc/php/conf.d/mysqli.ini &&
+      apache2-foreground
+      "
+
+  db:
+    image: mysql:5.7
+    container_name: onlinecourse_db
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MYSQL_DATABASE: onlinecourse
+    volumes:
+      - db_data:/var/lib/mysql
+      - mysql_socket:/var/run/mysqld
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: onlinecourse_phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+
+volumes:
+  db_data:
+  mysql_socket:
